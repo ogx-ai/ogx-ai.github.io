@@ -1,0 +1,45 @@
+name: Archive Link Sweep
+
+on:
+  workflow_dispatch:
+    inputs:
+      min_version:
+        description: 'Only rewrite archived versions >= this tag (e.g., 1.0.0)'
+        required: false
+        default: '1.0.0'
+      dry_run:
+        description: 'Report only, no changes (true/false)'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archive-link-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Sweep archived-version GitHub links
+        run: ./sweep-archive-links.sh --min-version "$MIN_VERSION" $DRY
+        env:
+          MIN_VERSION: ${{ github.event.inputs.min_version }}
+          DRY: ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
+
+      - name: Commit and push (real runs only)
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add docs/
+          git diff --staged --quiet || git commit -s -m "chore(archived): pin GitHub links from main to each version's tag"
+          git pull --rebase origin main
+          git push
