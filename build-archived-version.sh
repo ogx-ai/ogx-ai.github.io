@@ -154,6 +154,20 @@ rm -rf "$OUTPUT_DIR"
 mkdir -p "$OUTPUT_DIR"
 cp -r build/* "$OUTPUT_DIR/"
 
+# Step 9: Rewire GitHub links that point at 'main' so the archived site
+# references the ref it was actually built from (the tag, or the --ref
+# branch). The mdx sources hardcode github.com/ogx-ai/ogx/{blob,tree,edit,
+# raw}/main/... (plus Docusaurus's "edit this page" URLs); on an archived
+# site those links silently track main and rot as main evolves.
+echo "--- Rewriting GitHub links from main to $CHECKOUT_REF ---"
+find "$OUTPUT_DIR" -name '*.html' -exec sed -i \
+  -e "s#ogx-ai/ogx/blob/main/#ogx-ai/ogx/blob/${CHECKOUT_REF}/#g" \
+  -e "s#ogx-ai/ogx/tree/main/#ogx-ai/ogx/tree/${CHECKOUT_REF}/#g" \
+  -e "s#ogx-ai/ogx/edit/main/#ogx-ai/ogx/edit/${CHECKOUT_REF}/#g" \
+  -e "s#ogx-ai/ogx/raw/main/#ogx-ai/ogx/raw/${CHECKOUT_REF}/#g" \
+  -e "s#raw\.githubusercontent\.com/ogx-ai/ogx/main/#raw.githubusercontent.com/ogx-ai/ogx/${CHECKOUT_REF}/#g" \
+  {} +
+
 echo "=== Done building $VERSION ==="
 echo "Output: docs/$VERSION/"
 du -sh "$OUTPUT_DIR"
