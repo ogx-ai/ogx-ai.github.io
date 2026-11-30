@@ -160,7 +160,8 @@ cp -r build/* "$OUTPUT_DIR/"
 # raw}/main/... (plus Docusaurus's "edit this page" URLs); on an archived
 # site those links silently track main and rot as main evolves.
 echo "--- Rewriting GitHub links from main to $CHECKOUT_REF ---"
-find "$OUTPUT_DIR" -name '*.html' -exec sed -i \
+# (html + js + json: the JS bundles and the blog RSS feed embed the same links)
+find "$OUTPUT_DIR" -type f \( -name '*.html' -o -name '*.js' -o -name '*.json' \) -exec sed -i \
   -e "s#ogx-ai/ogx/blob/main/#ogx-ai/ogx/blob/${CHECKOUT_REF}/#g" \
   -e "s#ogx-ai/ogx/tree/main/#ogx-ai/ogx/tree/${CHECKOUT_REF}/#g" \
   -e "s#ogx-ai/ogx/edit/main/#ogx-ai/ogx/edit/${CHECKOUT_REF}/#g" \
