@@ -39,7 +39,8 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add docs/
+          # docs/ is gitignored (build-output guard); force-add like the build workflow
+          git add -f docs/
           git diff --staged --quiet || git commit -s -m "chore(archived): pin GitHub links from main to each version's tag"
           git pull --rebase origin main
           git push
